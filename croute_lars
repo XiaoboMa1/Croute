@@ -1,0 +1,59 @@
+#!/bin/bash
+
+croute_REPORTER_PATH="./croute_reporter"
+croute_DNS_PATH="./croute_dns"
+croute_LBAGENT_PATH="./croute_lb_agent"
+croute_WEB_PATH="./croute_web"
+croute_API_EXAMPLE_PATH="./api/cpp/example"
+
+usage() 
+{
+    echo ""    
+    echo "=== 启动子系统 ===="
+    echo "Usage ./run_croute [reporter|dns|lbagent|web|test]"
+    echo
+
+    echo "=== 启动测试工具===="
+    echo "Usage ./run_croute test gethost ModID CmdID"
+    echo "Usage ./run_croute test getroute ModID CmdID"
+    echo "Usage ./run_croute test simulator ModID CmdID [errRate(0-10)] [queryCnt(0-99999)]"
+    echo "Usage ./run_croute test qps [thread_num]"
+    echo 
+}
+
+
+if [ "$1" = "test" ]; then
+    if [ "$2" = "gethost" ]; then
+        $PWD/$croute_API_EXAMPLE_PATH/get_host $3 $4
+    elif [ "$2" = "getroute" ]; then
+        $PWD/$croute_API_EXAMPLE_PATH/get_route $3 $4
+    elif [ "$2" = "simulator" ]; then
+        if [ $# -eq 4 ]; then
+            $PWD/$croute_API_EXAMPLE_PATH/simulator $3 $4
+        elif [ $# -eq 5 ]; then
+            $PWD/$croute_API_EXAMPLE_PATH/simulator $3 $4 $5
+        elif [ $# -eq 6 ]; then
+            $PWD/$croute_API_EXAMPLE_PATH/simulator $3 $4 $5 $6
+        else 
+            usage
+        fi
+    elif [ "$2" = "qps" ]; then
+        $PWD/$croute_API_EXAMPLE_PATH/qps $3
+    fi
+elif [ "$1" = "reporter" ]; then
+   cd $croute_REPORTER_PATH 
+   ./bin/croute_reporter
+elif [ "$1" = "dns" ]; then
+   cd $croute_DNS_PATH 
+   ./bin/croute_dns
+elif [ "$1" = "lbagent" ]; then
+   cd $croute_LBAGENT_PATH
+   ./bin/croute_lb_agent
+elif [ "$1" = "web" ]; then
+   cd $croute_WEB_PATH
+   ./croute-web
+elif [ "$1" = "help" ]; then
+    usage
+else
+    usage
+fi
